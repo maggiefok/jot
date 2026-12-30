@@ -74,6 +74,12 @@ Laws on recording conversations vary, and some places require everyone's permiss
 
 This is a personal project, shared as it is.
 
+## Who made this
+
+Jot is made by Maggie Fok at [Sprouts Studios](https://sprouts-studios.com), a small software foundry. Have a look at the site to see what else is growing there.
+
+I also do consulting. If you'd like help with a project, visit [maggiefok.com](https://maggiefok.com).
+
 ## License
 
 Jot's code is under the [MIT License](LICENSE).
