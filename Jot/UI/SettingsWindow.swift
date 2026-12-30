@@ -8,7 +8,7 @@ enum SettingsWindow {
 
     static func show() {
         let isNew = window == nil
-        let window = window ?? NSWindow(contentViewController: NSHostingController(rootView: SettingsView(jobs: .shared)))
+        let window = window ?? NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
         if isNew {
             window.title = "Jot Settings"
             window.styleMask = [.titled, .closable]
@@ -23,38 +23,14 @@ enum SettingsWindow {
 }
 
 struct SettingsView: View {
-    let jobs: MeetingJobs
     /// `@AppStorage` reads and writes a UserDefaults value and redraws when it changes.
-    @AppStorage(SettingKey.engine) private var engine = NotesEngineChoice.local
-    @AppStorage(SettingKey.claudeModel) private var claudeModel = ClaudeClient.defaultModel
     @AppStorage(SettingKey.notesFolder) private var notesFolder: String?
     @AppStorage(SettingKey.keepAudio) private var keepAudio = false
-    @State private var changingKey = false
 
     private var folder: URL { notesFolder.map { URL(filePath: $0) } ?? NotesFile.defaultFolder }
 
     var body: some View {
         Form {
-            Section("Notes") {
-                Picker("Written by", selection: $engine) {
-                    Text("LFM2 on this Mac").tag(NotesEngineChoice.local)
-                    Text("Claude").tag(NotesEngineChoice.claude)
-                }
-                if engine == .local {
-                    caption("Nothing leaves your Mac.")
-                } else {
-                    caption("Transcripts are sent to Claude. Audio never is.")
-                    TextField("Claude model", text: $claudeModel, prompt: Text(ClaudeClient.defaultModel))
-                    if jobs.hasKey, !changingKey {
-                        LabeledContent("API key") {
-                            Text("Saved in Keychain").foregroundStyle(.secondary)
-                            Button("Change") { changingKey = true }
-                        }
-                    } else {
-                        APIKeyForm(jobs: jobs) { changingKey = false }
-                    }
-                }
-            }
             Section("Files") {
                 LabeledContent("Notes folder") {
                     Text((folder.path as NSString).abbreviatingWithTildeInPath).lineLimit(1).truncationMode(.middle).help(folder.path)

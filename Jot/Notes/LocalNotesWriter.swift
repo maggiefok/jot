@@ -8,13 +8,14 @@ private let log = Logger(subsystem: "local.jot.app", category: "notes")
 /// It works best with one narrow question at a time, in the exact layout it was trained on. It also makes
 /// things up now and then, so it must quote the transcript for every decision and action item, and
 /// EvidenceChecker tests each one against what was really said. Long meetings are read in sections.
-struct LocalNotesWriter: NotesEngine {
+struct LocalNotesWriter: Sendable {
     static let model = "jot-lfm2"
     let name = "LFM2-2.6B-Transcript"
     var ollama = Ollama()
 
     private static let system = "You are an expert meeting analyst. Analyze the transcript carefully and provide clear, accurate information based on the content."
 
+    /// `progress` receives 0...1.
     func write(transcript: Transcript, date: Date, progress: @escaping @Sendable (Double) -> Void) async throws -> MeetingNotes {
         try await ollama.start()
         do {

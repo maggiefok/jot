@@ -11,7 +11,7 @@ Jot records your microphone and your Mac's sound as two separate tracks, so the 
 | Transcribing the conversation | Apple's built-in speech recognition (SpeechAnalyzer) | None. macOS downloads the language model if it's missing. |
 | Writing the notes | [LFM2-2.6B-Transcript](https://huggingface.co/LiquidAI/LFM2-2.6B-Transcript-GGUF) by Liquid AI | **Required.** A 2.7 GB download, run through Ollama. |
 
-Without LFM2, Jot still records and transcribes, but it can't write notes. The one exception is if you choose Claude in Settings to write them instead (see [Privacy](#privacy)).
+Without LFM2, Jot still records and transcribes, but it can't write notes.
 
 ## What you need
 
@@ -57,9 +57,7 @@ Audio is deleted once the notes are saved, unless you turn on "Keep audio after 
 
 ## Privacy
 
-Jot has no accounts, analytics or server. Audio never leaves your Mac. By default, neither do the transcript and notes.
-
-You can choose Claude in Settings to write the notes instead. That sends the transcript to Anthropic and needs your own API key, which is stored in your Keychain.
+Jot has no accounts, analytics or server. Your audio, transcripts and notes stay on your Mac, and Jot never sends them anywhere.
 
 ## Before you record
 

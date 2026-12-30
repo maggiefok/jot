@@ -7,7 +7,7 @@ private let log = Logger(subsystem: "local.jot.app", category: "jobs")
 /// Takes finished recordings through transcribe -> summarize -> save, one at a time.
 ///
 /// Each stage leaves a file in the recording's folder (transcript.json, then notes.json), so a retry
-/// carries on from where it failed and never pays for the same summary twice.
+/// carries on from where it failed and never writes the same notes twice.
 @MainActor @Observable
 final class MeetingJobs {
     static let shared = MeetingJobs()
@@ -38,13 +38,11 @@ final class MeetingJobs {
     private(set) var problem: String?
     /// Dismisses the warning. The recording stays in the list.
     func clearProblem() { problem = nil }
-    private(set) var hasKey = APIKeyStore.exists
 
     @ObservationIgnored private var queue: [URL] = []
 
     /// Lists recordings without a finished Markdown file, newest first, leaving out the one being recorded.
     func refresh() {
-        hasKey = APIKeyStore.exists
         let folders = (try? FileManager.default.contentsOfDirectory(at: Recorder.recordingsFolder, includingPropertiesForKeys: nil)) ?? []
         waiting = folders.compactMap { folder in
             guard folder.lastPathComponent != Recorder.shared.activeFolder?.lastPathComponent,
@@ -60,20 +58,6 @@ final class MeetingJobs {
         if folder != current, !queue.contains(folder) { queue.append(folder) }
         guard current == nil else { return }
         Task { await run() }
-    }
-
-    /// Checks the key with Claude, then stores it in Keychain.
-    func saveKey(_ text: String) async -> String? {
-        let key = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        do {
-            try await ClaudeClient(apiKey: key).check()
-            try APIKeyStore.save(key)
-            hasKey = true
-            problem = nil
-            return nil
-        } catch {
-            return error.localizedDescription
-        }
     }
 
     private func run() async {
@@ -125,24 +109,14 @@ final class MeetingJobs {
         if let saved: NotesRecord = Self.load("notes.json", in: folder) {
             record = saved
         } else {
-            let engine: any NotesEngine
-            switch NotesEngineChoice.current {
-            case .local:
-                engine = LocalNotesWriter()
-            case .claude:
-                guard let key = APIKeyStore.read() else {
-                    hasKey = false
-                    throw NotesError("Add your Claude API key first.")
-                }
-                engine = ClaudeNotesWriter(client: ClaudeClient(apiKey: key))
-            }
+            let writer = LocalNotesWriter()
             progress = 0
-            let notes = try await engine.write(transcript: transcript, date: info.startedAt) { value in
+            let notes = try await writer.write(transcript: transcript, date: info.startedAt) { value in
                 Task { @MainActor in
                     if self.current == folder, self.stage == .summarizing { self.progress = max(self.progress, value) }
                 }
             }
-            record = NotesRecord(model: engine.name, notes: notes)
+            record = NotesRecord(model: writer.name, notes: notes)
             try Self.save(record, "notes.json", in: folder)
         }
         let markdown = NotesFile.markdown(notes: record.notes, transcript: transcript, start: info.startedAt, end: info.endedAt)

@@ -7,8 +7,8 @@ The owner is an experienced web developer who is new to Swift: explain Swift and
 ## Build order (stop after each step so it can be tested)
 1. [done] Record mic and system audio to files
 2. [done] Local transcription with Me/Them labels
-3. [done] Summary by LFM2 on this Mac and Markdown file (Claude is still in the code as an option)
-4. [done] Settings (local or Claude, Claude model, notes folder, keep audio)
+3. [done] Summary by LFM2 on this Mac and Markdown file
+4. [done] Settings (notes folder, keep audio, open at login)
 5. [done] Error handling and a real one-hour test
 
 Not now, but don't block: calendar detection, search, sync, multiple remote speakers, live transcription.
@@ -34,18 +34,16 @@ New Swift files under `Jot/` join the build automatically (synchronized folder);
 - `Audio/TrackWriter.swift`: resamples and keeps the file aligned to the clock
 - `Audio/CAFWriter.swift`: crash-safe audio file
 - `MeetingJobs.swift`: takes finished recordings through transcribe, summarize, save; progress and retry
-- `Notes/NotesEngine.swift`: the protocol both note writers follow, and the choice between them
 - `Notes/LocalNotesWriter.swift`: LFM2 prompts, splitting long meetings, tidying its text
 - `Notes/EvidenceChecker.swift`: tests every decision, owner and date against the transcript
 - `Notes/Ollama.swift`: starts Ollama for the job, asks the model, stops it
-- `Notes/ClaudeClient.swift`: HTTPS request, retries, error messages
-- `Notes/MeetingNotes.swift`: the prompt, the JSON schema and checks on what comes back
+- `Notes/MeetingNotes.swift`: the finished notes as data
+- `Notes/NotesError.swift`: errors shown to the user, and whether trying again could help
 - `Notes/NotesFile.swift`: Markdown layout and file naming
-- `Notes/APIKeyStore.swift`: Keychain
 - `Transcription/MeetingTranscriber.swift`: the pipeline (transcribe both, remove leakage, merge, save)
 - `Transcription/AppleSpeechEngine.swift`: the engine, behind the `TranscriptionEngine` protocol
 - `Transcription/EchoRemover.swift`: drops "Them" words the mic heard through the speakers
-- `JotTests/`: tests for leakage removal, merging, notes and the Claude client (fake server, no key needed)
+- `JotTests/`: tests for leakage removal, merging and notes
 - `DiskSpace.swift`: free space limits
 - `Settings.swift`: names of the saved settings
 - `AppIcon.icon`: the app icon (Icon Composer format). The art is a full square; macOS rounds the corners
@@ -55,7 +53,7 @@ New Swift files under `Jot/` join the build automatically (synchronized folder);
 
 Recordings: `~/Library/Application Support/Jot/Jot recordings/<date time>/` with `me.caf`, `them.caf`, `session.json`, then `transcript.json` and `transcript.md`.
 Then `notes.json`; its `savedTo` is set once the Markdown file exists. Each stage resumes from the last file present, so a retry
-never pays for the same summary twice.
+never writes the same notes twice.
 No `transcript.json` means not transcribed yet; the panel offers to do it.
 A `session.json` with no `endedAt` means the app died mid-recording; the audio is still good.
 
@@ -89,16 +87,13 @@ A `session.json` with no `endedAt` means the app died mid-recording; the audio i
   years nobody said, takes a name or "by Thursday" from the sentence itself, and marks the rest Unclear.
   A due date must also say when, since LFM2 sometimes puts the task there.
 - Long meetings are read in parts of about 1,500 words. Given everything at once, LFM2 skipped whole topics.
-- Claude stays available in Settings, where the key is entered.
-- Claude model `claude-sonnet-5-6`, editable in settings. Swift has no official SDK, so call the HTTPS API directly.
-- Notes come back through structured outputs. Owner and due date may be null and show as "not stated"; due dates keep the words used.
-  The app also drops an owner of "Them" and any timestamp that isn't in the transcript.
+- Claude was an optional notes writer until 30 Dec 2026, then removed so that audio, transcripts and notes never leave the Mac.
+- Owner and due date may be nil and show as "not stated"; due dates keep the words used.
 - Notes are saved in `~/Documents/Jot` unless Settings says otherwise.
 - The app was called Notetaker (`local.notetaker.app`) until 30 Dec 2026. Notes, recordings and the Ollama model were moved by hand.
-  There is no migration code, because no settings or API key had been saved under the old name.
+  There is no migration code, because no settings had been saved under the old name.
 - The Markdown file is never overwritten, since it may have been edited. A clash gets " 2".
-- Server-side refusal fallback to another model isn't used; a refusal shows a message and keeps the transcript.
-- The API key lives only in Keychain. Never ask for it in chat, log it or write it to a file. Audio never leaves the Mac.
+- Audio, transcripts and notes never leave the Mac. The app only connects to Ollama on 127.0.0.1. macOS may download Apple's speech model.
 - No App Sandbox. The repo signs for the local Mac only, so anyone can build it. The owner's free Personal Team certificate is set in
   `Config/Signing.local.xcconfig`, which git ignores.
 - The code is public under MIT; there is no download to install, so no notarization.
@@ -119,4 +114,4 @@ A `session.json` with no `endedAt` means the app died mid-recording; the audio i
   same length and nothing drifted. 95-97% of "Them" words were right, and one line leaked into "Me". Transcript and notes took 3 minutes.
 - Any other sound on the Mac, such as a video, is recorded into "Them" and ends up in the notes. The first minutes of that test had some.
 - Notes for an hour are long (about 30 action items, over 20 decisions), and most decisions are marked Unclear.
-- Not yet tested: switching on "Open at login" and restarting, a real Claude summary, a real call, closing the lid while recording.
+- Not yet tested: switching on "Open at login" and restarting, a real call, closing the lid while recording.

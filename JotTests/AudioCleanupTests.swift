@@ -1,4 +1,3 @@
-import AppKit
 import Foundation
 import Testing
 @testable import Jot
@@ -8,12 +7,6 @@ struct AudioCleanupTests {
     let folder = FileManager.default.temporaryDirectory.appending(path: "jot-test-\(UUID().uuidString)")
     let files = FileManager.default
     init() throws { try files.createDirectory(at: folder, withIntermediateDirectories: true) }
-
-    @Test func pasteWorksWithoutAMenuBar() {
-        // Needed for the API key field. Cmd-V is handled by the Edit menu, which exists even though a menu bar app never shows it.
-        let actions = NSApp.mainMenu?.items.flatMap { $0.submenu?.items ?? [] }.map(\.action) ?? []
-        #expect(actions.contains(#selector(NSText.paste(_:))))
-    }
 
     private func recording(lines: [Transcript.Line], notesText: String?) throws {
         for name in ["me.caf", "them.caf"] { try Data("audio".utf8).write(to: folder.appending(path: name)) }

@@ -4,8 +4,6 @@ import SwiftUI
 struct RecorderPanel: View {
     let recorder: Recorder
     let jobs: MeetingJobs
-    @AppStorage(SettingKey.engine) private var engine = NotesEngineChoice.local
-    private var usesClaude: Bool { engine == .claude }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -48,11 +46,7 @@ struct RecorderPanel: View {
 
     @ViewBuilder private var meetings: some View {
         if jobs.current != nil {
-            if jobs.stage == .summarizing, usesClaude {
-                HStack { ProgressView().controlSize(.small); Text("Claude is writing your notes").font(.callout) }
-            } else {
-                ProgressView(value: jobs.progress) { Text(jobs.stage == .transcribing ? "Transcribing on this Mac" : "Writing notes on this Mac").font(.callout) }
-            }
+            ProgressView(value: jobs.progress) { Text(jobs.stage == .transcribing ? "Transcribing on this Mac" : "Writing notes on this Mac").font(.callout) }
         } else {
             if let problem = jobs.problem {
                 Warning(text: problem)
@@ -64,7 +58,6 @@ struct RecorderPanel: View {
                 if let transcript = jobs.latestTranscript { Button("Open transcript", systemImage: "text.bubble") { open(transcript) } }
             }
         }
-        if usesClaude, !jobs.hasKey { Warning(text: "Add your Claude API key in Settings to make notes.") }
         if jobs.current == nil, !jobs.waiting.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Recordings without notes").font(.headline)
@@ -72,7 +65,7 @@ struct RecorderPanel: View {
                     HStack {
                         Text(item.startedAt.formatted(.dateTime.month().day().hour().minute())).font(.callout)
                         Spacer()
-                        Button("Make notes") { jobs.process(item.folder) }.disabled(usesClaude && !jobs.hasKey)
+                        Button("Make notes") { jobs.process(item.folder) }
                     }
                 }
                 if jobs.waiting.count > 5 { Text("And \(jobs.waiting.count - 5) older").font(.caption).foregroundStyle(.secondary) }
