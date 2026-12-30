@@ -5,13 +5,16 @@ struct RecorderPanel: View {
     let recorder: Recorder
     let jobs: MeetingJobs
 
+    /// Set by MARKETING_VERSION in the Xcode project, which Info.plist copies into the built app.
+    private let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if recorder.phase == .recording { recording } else { idle }
             if recorder.phase == .idle { meetings }
             Divider()
             HStack {
-                Text("Jot").foregroundStyle(.secondary)
+                Text("Jot \(version)").foregroundStyle(.secondary)
                 Spacer()
                 Button("Settings") { SettingsWindow.show() }.buttonStyle(.borderless)
                 Button("Quit") { NSApp.terminate(nil) }.buttonStyle(.borderless)

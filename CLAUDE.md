@@ -26,6 +26,7 @@ It fetches the file directly, because `ollama pull` ends in "no Location header"
 For a test, add `-notesFolder <path>` after `--args` to send the notes elsewhere, `-keepAudio YES` to keep the audio,
 and `-recordingsFolder <path>` to keep test recordings out of the real folder.
 
+The version shown in the panel is `MARKETING_VERSION` in `Jot.xcodeproj/project.pbxproj` (set twice, Debug and Release).
 New Swift files under `Jot/` join the build automatically (synchronized folder); don't edit the project file for them.
 
 ## Layout
