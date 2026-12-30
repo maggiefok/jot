@@ -1,0 +1,8 @@
+# LFM2-2.6B-Transcript for Jot. scripts/setup-model.sh downloads the file named here and registers it.
+FROM ./LFM2-2.6B-Transcript-Q8_0.gguf
+TEMPLATE """{{ range .Messages }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}<|im_start|>assistant
+"""
+PARAMETER stop <|im_end|>
+PARAMETER temperature 0.3

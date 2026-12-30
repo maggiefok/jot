@@ -1,0 +1,9 @@
+// Which certificate signs the app. By default it is signed for this Mac only, with no Apple account.
+// macOS may then ask for microphone and system audio permission again after a rebuild.
+// To avoid that, put these in Config/Signing.local.xcconfig, which git ignores:
+//   CODE_SIGN_IDENTITY = Apple Development
+//   DEVELOPMENT_TEAM = <your team ID>
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+#include? "Signing.local.xcconfig"
