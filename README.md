@@ -4,24 +4,34 @@ A macOS menu bar app that records your meetings, transcribes them on your Mac an
 
 Jot records your microphone and your Mac's sound as two separate tracks, so the transcript can label who spoke: "Me" for you, "Them" for everyone else. The notes are saved as a Markdown file.
 
+## The models it uses
+
+| Step | Model | Setup |
+| --- | --- | --- |
+| Transcribing the conversation | Apple's built-in speech recognition (SpeechAnalyzer) | None. macOS downloads the language model if it's missing. |
+| Writing the notes | [LFM2-2.6B-Transcript](https://huggingface.co/LiquidAI/LFM2-2.6B-Transcript-GGUF) by Liquid AI | **Required.** A 2.7 GB download, run through Ollama. |
+
+Without LFM2, Jot still records and transcribes, but it can't write notes. The one exception is if you choose Claude in Settings to write them instead (see [Privacy](#privacy)).
+
 ## What you need
 
 - A Mac with Apple silicon, on macOS 26 or later
 - Xcode 26 or later
 - [Homebrew](https://brew.sh)
-- About 6 GB free while setting up (the notes model is 2.7 GB)
+- [Ollama](https://ollama.com) and the LFM2 notes model, both installed in the steps below
+- About 6 GB free while setting up
 
 Transcription is US English only for now.
 
 ## Set it up
 
-Install Ollama, which runs the notes model:
+Install Ollama, which runs LFM2:
 
 ```bash
 brew install ollama
 ```
 
-Clone this repo, then from its folder download the model:
+Clone this repo, then from its folder download LFM2 (required for notes):
 
 ```bash
 ./scripts/setup-model.sh
